@@ -357,7 +357,7 @@ bool read_de10_footer(std::fstream &file, std::streampos offset, int verbose)
   }
 }
 
-std::tuple<bool, uint32_t, uint32_t, uint32_t, uint32_t, uint64_t, uint64_t, uint32_t, Float_t, Float_t, Float_t, std::streampos> read_de10_header(std::fstream &file, std::streampos offset, int verbose)
+std::tuple<bool, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint64_t, uint32_t, Float_t, Float_t, Float_t, std::streampos> read_de10_header(std::fstream &file, std::streampos offset, int verbose)
 {
   unsigned char buffer[4];
 
@@ -366,8 +366,8 @@ std::tuple<bool, uint32_t, uint32_t, uint32_t, uint32_t, uint64_t, uint64_t, uin
   uint32_t trigger = 0;
   uint32_t board_id = 0;
   uint32_t trigger_id = 0;
-  uint32_t int_timestamp_part = 0;
-  uint64_t int_timestamp = 0UL;
+  uint32_t int_timestamp_part = 0UL;
+  uint32_t int_timestamp = 0UL;
   uint32_t ext_timestamp_part = 0;
   uint64_t ext_timestamp = 0UL;
   uint32_t bias_voltage_0 = 0;
@@ -439,13 +439,11 @@ std::tuple<bool, uint32_t, uint32_t, uint32_t, uint32_t, uint64_t, uint64_t, uin
   trigger_id = buffer[0] | buffer[1] << 8;
   
   file.read(reinterpret_cast<char *>(&buffer), 4);
-  int_timestamp_part = buffer[0] | buffer[1] << 8 | buffer[2] << 16 | buffer[3] << 24;
-  int_timestamp = 0x0000000000000000 | ((uint64_t)int_timestamp_part << 32UL);
-
+  int_timestamp = buffer[0] | buffer[1] << 8 | buffer[2] << 16 | buffer[3] << 24;
+  
   file.read(reinterpret_cast<char *>(&buffer), 4);
-  int_timestamp_part = buffer[0] | buffer[1] << 8 | buffer[2] << 16 | buffer[3] << 24;
-  int_timestamp |= (uint64_t)int_timestamp_part;
-
+  //ToDo: use header word
+  
   file.read(reinterpret_cast<char *>(&buffer), 4);
   ext_timestamp_part = buffer[0] | buffer[1] << 8 | buffer[2] << 16 | buffer[3] << 24;
   ext_timestamp = 0x0000000000000000 | ((uint64_t)ext_timestamp_part << 32UL);
