@@ -539,21 +539,14 @@ int compute_calibration(TChain &chain, TString output_filename, TCanvas &c1,
   pt->AddText(Form("Board: %i", board));
   pt->Draw();
 
-  if (!silent)
-    std::cout << "Detector number: " << detector_num << std::endl;
-  if (detector_num == 0)
-  {
-    c1.SetGrid();
-    c1.Print(output_filename + ".pdf(", "pdf");
-  }
-  else if (last_board)
-  {
-    c1.Print(output_filename + ".pdf)", "pdf");
-  }
-  else
-  {
-    c1.Print(output_filename + ".pdf", "pdf");
-  }
+  const bool first = (detector_num == 0);
+  if (first) c1.SetGrid();
+
+  TString suffix = "";
+  if (first && !last_board) suffix = "(";
+  else if (!first && last_board) suffix = ")";
+
+  c1.Print(output_filename + ".pdf" + suffix, "pdf");
 
   if (!silent)
   {
